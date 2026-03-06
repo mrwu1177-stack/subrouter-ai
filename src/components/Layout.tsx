@@ -10,7 +10,8 @@ import {
   Moon,
   Menu,
   X,
-  Server
+  Server,
+  Building2
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -18,6 +19,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 const navigation = [
   { name: '仪表盘', href: '/', icon: LayoutDashboard },
+  { name: '供应商', href: '/providers', icon: Building2 },
   { name: '渠道管理', href: '/channels', icon: Server },
   { name: '令牌管理', href: '/tokens', icon: Key },
   { name: '用户管理', href: '/users', icon: Users },
