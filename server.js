@@ -5,6 +5,18 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const DIST_DIR = path.join(__dirname, 'dist');
 
+// Check if dist directory exists
+if (!fs.existsSync(DIST_DIR)) {
+  console.error(`ERROR: ${DIST_DIR} directory not found!`);
+  console.error('Please run "npm run build" first.');
+  process.exit(1);
+}
+
+console.log(`Starting server...`);
+console.log(`PORT: ${PORT}`);
+console.log(`DIST_DIR: ${DIST_DIR}`);
+console.log(`Dist contents:`, fs.readdirSync(DIST_DIR));
+
 const MIME_TYPES = {
   '.html': 'text/html',
   '.js': 'application/javascript',
@@ -18,9 +30,11 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
+  console.log(`${req.method} ${req.url}`);
+  
   let filePath = path.join(DIST_DIR, req.url === '/' ? 'index.html' : req.url);
   
-  // Handle SPA routing - serve index.html for non-file requests
+  // Check if file exists
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(DIST_DIR, 'index.html');
   }
@@ -30,21 +44,9 @@ const server = http.createServer((req, res) => {
   
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      if (err.code === 'ENOENT') {
-        // Page not found, serve index.html for SPA
-        fs.readFile(path.join(DIST_DIR, 'index.html'), (err2, content2) => {
-          if (err2) {
-            res.writeHead(500);
-            res.end('Server Error');
-          } else {
-            res.writeHead(200, { 'Content-Type': 'text/html' });
-            res.end(content2);
-          }
-        });
-      } else {
-        res.writeHead(500);
-        res.end(`Server Error: ${err.code}`);
-      }
+      console.error(`Error reading ${filePath}:`, err.message);
+      res.writeHead(500);
+      res.end('Server Error');
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
       res.end(content);
@@ -52,7 +54,11 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Serving files from ${DIST_DIR}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Server running on http://0.0.0.0:${PORT}`);
+});
+
+// Handle errors
+server.on('error', (err) => {
+  console.error('Server error:', err);
 });
