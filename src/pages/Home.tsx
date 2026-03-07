@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu, X, Zap, Shield, Globe, ChevronRight } from 'lucide-react';
+import { Menu, X, Zap, Shield, Globe, ChevronRight, Building2 } from 'lucide-react';
+import LoginModal from '../components/LoginModal';
+import BusinessModal from '../components/BusinessModal';
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [businessModalOpen, setBusinessModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 text-white">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-md border-b border-gray-800">
+      <nav className="fixed top-0 left-0 right-0 z-40 bg-gray-900/80 backdrop-blur-md border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
@@ -18,11 +22,26 @@ export default function Home() {
             <div className="hidden md:flex items-center space-x-8">
               <a href="#features" className="text-gray-300 hover:text-white transition">功能</a>
               <a href="#pricing" className="text-gray-300 hover:text-white transition">定价</a>
-              <a href="#docs" className="text-gray-300 hover:text-white transition">文档</a>
-              <NavLink to="/login" className="text-gray-300 hover:text-white transition">登录</NavLink>
-              <NavLink to="/login" className="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition">
+              <a href="/docs" className="text-gray-300 hover:text-white transition">文档</a>
+              <button 
+                onClick={() => setBusinessModalOpen(true)}
+                className="text-gray-300 hover:text-white transition flex items-center"
+              >
+                <Building2 className="w-4 h-4 mr-1" />
+                商务合作
+              </button>
+              <button 
+                onClick={() => setLoginModalOpen(true)}
+                className="text-gray-300 hover:text-white transition"
+              >
+                登录
+              </button>
+              <button 
+                onClick={() => setLoginModalOpen(true)}
+                className="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition"
+              >
                 开始使用
-              </NavLink>
+              </button>
             </div>
             <button 
               className="md:hidden p-2"
@@ -37,7 +56,18 @@ export default function Home() {
             <div className="px-4 py-3 space-y-2">
               <a href="#features" className="block py-2 text-gray-300">功能</a>
               <a href="#pricing" className="block py-2 text-gray-300">定价</a>
-              <NavLink to="/login" className="block py-2 text-gray-300">登录</NavLink>
+              <button 
+                onClick={() => { setBusinessModalOpen(true); setMobileMenuOpen(false); }}
+                className="block py-2 text-gray-300 w-full text-left"
+              >
+                商务合作
+              </button>
+              <button 
+                onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }}
+                className="block py-2 text-gray-300 w-full text-left"
+              >
+                登录
+              </button>
             </div>
           </div>
         )}
@@ -58,19 +88,20 @@ export default function Home() {
             实现智能负载均衡和成本优化。
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <NavLink 
-              to="/login"
+            <button 
+              onClick={() => setLoginModalOpen(true)}
               className="flex items-center bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-xl text-lg font-medium transition"
             >
               免费开始使用
               <ChevronRight className="w-5 h-5 ml-2" />
-            </NavLink>
-            <a 
-              href="#docs"
+            </button>
+            <button 
+              onClick={() => setBusinessModalOpen(true)}
               className="flex items-center bg-gray-800 hover:bg-gray-700 text-white px-8 py-4 rounded-xl text-lg font-medium transition border border-gray-700"
             >
-              查看文档
-            </a>
+              <Building2 className="w-5 h-5 mr-2" />
+              商务合作
+            </button>
           </div>
         </div>
       </section>
@@ -127,6 +158,7 @@ export default function Home() {
               price="¥0"
               description="适合个人体验"
               features={["1,000 次 API 调用/月", "3 个渠道", "基础模型支持", "社区支持"]}
+              onClick={() => setLoginModalOpen(true)}
             />
             <PricingCard 
               name="标准版"
@@ -135,6 +167,7 @@ export default function Home() {
               description="适合小型团队"
               features={["100,000 次 API 调用", "无限渠道", "全模型支持", "优先技术支持", "详细用量统计"]}
               popular
+              onClick={() => setLoginModalOpen(true)}
             />
             <PricingCard 
               name="专业版"
@@ -142,23 +175,42 @@ export default function Home() {
               period="/月"
               description="适合企业用户"
               features={["无限 API 调用", "无限渠道", "全模型支持", "7×24 技术支持", "自定义域名", "SLA 保障"]}
+              onClick={() => setLoginModalOpen(true)}
             />
           </div>
+        </div>
+      </section>
+
+      {/* Business Cooperation CTA */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-teal-500/10 to-blue-500/10 border-y border-gray-800">
+        <div className="max-w-4xl mx-auto text-center">
+          <Building2 className="w-16 h-16 text-teal-400 mx-auto mb-6" />
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">成为供应商合作伙伴</h2>
+          <p className="text-gray-400 text-lg mb-8">
+            拥有 AI 模型资源？加入我们的供应商网络，触达更多用户，实现技术变现。
+          </p>
+          <button 
+            onClick={() => setBusinessModalOpen(true)}
+            className="inline-flex items-center bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-xl text-lg font-medium transition"
+          >
+            <Building2 className="w-5 h-5 mr-2" />
+            立即申请合作
+          </button>
         </div>
       </section>
 
       {/* CTA */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center bg-gradient-to-r from-teal-500/20 to-blue-500/20 rounded-2xl p-12 border border-teal-500/20">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">准备好开始了吗？</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">准备好开始了吗？</h2>
           <p className="text-gray-400 text-lg mb-8">立即注册，免费体验所有功能</p>
-          <NavLink 
-            to="/login"
+          <button 
+            onClick={() => setLoginModalOpen(true)}
             className="inline-flex items-center bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-xl text-lg font-medium transition"
           >
             免费注册
             <ChevronRight className="w-5 h-5 ml-2" />
-          </NavLink>
+          </button>
         </div>
       </section>
 
@@ -176,6 +228,20 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Modals */}
+      <LoginModal 
+        isOpen={loginModalOpen} 
+        onClose={() => setLoginModalOpen(false)}
+        onSwitchToRegister={() => {
+          setLoginModalOpen(false);
+          window.location.href = '/register';
+        }}
+      />
+      <BusinessModal 
+        isOpen={businessModalOpen} 
+        onClose={() => setBusinessModalOpen(false)}
+      />
     </div>
   );
 }
@@ -199,8 +265,10 @@ function StatCard({ number, label }: { number: string, label: string }) {
   );
 }
 
-function PricingCard({ name, price, period = '', description, features, popular = false }: { 
-  name: string, price: string, period?: string, description: string, features: string[], popular?: boolean 
+function PricingCard({ 
+  name, price, period = '', description, features, popular = false, onClick 
+}: { 
+  name: string, price: string, period?: string, description: string, features: string[], popular?: boolean, onClick: () => void 
 }) {
   return (
     <div className={`p-8 rounded-2xl border ${popular ? 'bg-teal-500/10 border-teal-500' : 'bg-gray-800/50 border-gray-700'}`}>
@@ -214,7 +282,7 @@ function PricingCard({ name, price, period = '', description, features, popular 
         <span className="text-4xl font-bold">{price}</span>
         <span className="text-gray-400 ml-1">{period}</span>
       </div>
-      <p className="text-gray-400 text-sm mb-6">{description}</p>
+      <p className="text-sm text-gray-400 mb-6">{description}</p>
       <ul className="space-y-3 mb-8">
         {features.map((feature, i) => (
           <li key={i} className="flex items-center text-gray-300">
@@ -225,16 +293,16 @@ function PricingCard({ name, price, period = '', description, features, popular 
           </li>
         ))}
       </ul>
-      <NavLink 
-        to="/login"
-        className={`block text-center py-3 rounded-lg font-medium transition ${
+      <button 
+        onClick={onClick}
+        className={`block w-full text-center py-3 rounded-lg font-medium transition ${
           popular 
             ? 'bg-teal-500 hover:bg-teal-600 text-white' 
             : 'bg-gray-700 hover:bg-gray-600 text-white'
         }`}
       >
         选择方案
-      </NavLink>
+      </button>
     </div>
   );
 }

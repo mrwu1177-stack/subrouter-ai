@@ -8,10 +8,16 @@ import {
   LogOut,
   Plus,
   CheckCircle,
-  XCircle,
   TrendingUp,
   Users,
-  Activity
+  Activity,
+  Server,
+  Edit2,
+  Trash2,
+  Power,
+  Star,
+  Link as LinkIcon,
+  BarChart3
 } from 'lucide-react';
 
 export default function SupplierDashboard() {
@@ -22,15 +28,76 @@ export default function SupplierDashboard() {
   const stats = {
     totalRequests: 1256789,
     totalRevenue: 45678.50,
-    activeModels: 8,
+    activeChannels: 3,
     totalUsers: 234,
   };
 
+  // Channels (融合供应商 = 渠道)
+  const channels = [
+    { 
+      id: 1, 
+      name: 'OpenAI GPT-4', 
+      type: 'openai',
+      baseUrl: 'https://api.openai.com',
+      status: 'active', 
+      priority: 1,
+      weight: 100,
+      models: ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo'],
+      requests: 456789, 
+      revenue: 15234.50,
+      successRate: '99.5%',
+      isPinned: true
+    },
+    { 
+      id: 2, 
+      name: 'Claude 3 API', 
+      type: 'anthropic',
+      baseUrl: 'https://api.anthropic.com',
+      status: 'active', 
+      priority: 2,
+      weight: 80,
+      models: ['claude-3-opus', 'claude-3-sonnet'],
+      requests: 234567, 
+      revenue: 8765.25,
+      successRate: '98.9%',
+      isPinned: true
+    },
+    { 
+      id: 3, 
+      name: 'DeepSeek Chat', 
+      type: 'deepseek',
+      baseUrl: 'https://api.deepseek.com',
+      status: 'active', 
+      priority: 3,
+      weight: 60,
+      models: ['deepseek-chat', 'deepseek-coder'],
+      requests: 156789, 
+      revenue: 2345.80,
+      successRate: '99.1%',
+      isPinned: false
+    },
+    { 
+      id: 4, 
+      name: 'Gemini Pro', 
+      type: 'google',
+      baseUrl: 'https://generativelanguage.googleapis.com',
+      status: 'pending', 
+      priority: 4,
+      weight: 50,
+      models: ['gemini-pro', 'gemini-ultra'],
+      requests: 0, 
+      revenue: 0,
+      successRate: '-',
+      isPinned: false
+    },
+  ];
+
+  // Models with management
   const models = [
-    { id: 1, name: 'GPT-4 Turbo', status: 'active', requests: 456789, revenue: 15234.50 },
-    { id: 2, name: 'Claude 3 Opus', status: 'active', requests: 234567, revenue: 8765.25 },
-    { id: 3, name: 'Gemini Pro', status: 'pending', requests: 0, revenue: 0 },
-    { id: 4, name: 'DeepSeek Coder', status: 'active', requests: 156789, revenue: 2345.80 },
+    { id: 1, name: 'GPT-4 Turbo', channel: 'OpenAI', status: 'active', requests: 256789, revenue: 8234.50, isPinned: true, ratio: 15 },
+    { id: 2, name: 'Claude 3 Opus', channel: 'Anthropic', status: 'active', requests: 134567, revenue: 5432.25, isPinned: true, ratio: 15 },
+    { id: 3, name: 'GPT-3.5 Turbo', channel: 'OpenAI', status: 'active', requests: 98765, revenue: 1234.80, isPinned: false, ratio: 0.5 },
+    { id: 4, name: 'DeepSeek Coder', channel: 'DeepSeek', status: 'active', requests: 56789, revenue: 890.50, isPinned: false, ratio: 0.1 },
   ];
 
   const recentTransactions = [
@@ -78,6 +145,15 @@ export default function SupplierDashboard() {
               数据概览
             </button>
             <button
+              onClick={() => setActiveTab('channels')}
+              className={`w-full flex items-center px-4 py-3 rounded-lg transition ${
+                activeTab === 'channels' ? 'bg-teal-500/10 text-teal-400' : 'text-gray-400 hover:bg-gray-700'
+              }`}
+            >
+              <Server className="w-5 h-5 mr-3" />
+              渠道管理
+            </button>
+            <button
               onClick={() => setActiveTab('models')}
               className={`w-full flex items-center px-4 py-3 rounded-lg transition ${
                 activeTab === 'models' ? 'bg-teal-500/10 text-teal-400' : 'text-gray-400 hover:bg-gray-700'
@@ -117,7 +193,7 @@ export default function SupplierDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <StatCard title="总请求数" value={stats.totalRequests.toLocaleString()} icon={<Activity className="w-6 h-6 text-blue-500" />} />
                 <StatCard title="总收入" value={`¥ ${stats.totalRevenue.toFixed(2)}`} icon={<DollarSign className="w-6 h-6 text-green-500" />} />
-                <StatCard title="活跃模型" value={String(stats.activeModels)} icon={<Cpu className="w-6 h-6 text-purple-500" />} />
+                <StatCard title="活跃渠道" value={String(stats.activeChannels)} icon={<Server className="w-6 h-6 text-purple-500" />} />
                 <StatCard title="使用用户" value={String(stats.totalUsers)} icon={<Users className="w-6 h-6 text-orange-500" />} />
               </div>
 
@@ -139,6 +215,90 @@ export default function SupplierDashboard() {
             </div>
           )}
 
+          {activeTab === 'channels' && (
+            <div className="space-y-8">
+              <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold text-white">渠道管理</h1>
+                <button className="flex items-center px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition">
+                  <Plus className="w-5 h-5 mr-2" />
+                  添加渠道
+                </button>
+              </div>
+
+              {/* Channels Table */}
+              <div className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-gray-900">
+                    <tr className="text-left text-sm text-gray-400">
+                      <th className="px-6 py-4">渠道名称</th>
+                      <th className="px-6 py-4">状态</th>
+                      <th className="px-6 py-4">权重</th>
+                      <th className="px-6 py-4">成功率</th>
+                      <th className="px-6 py-4">请求数</th>
+                      <th className="px-6 py-4">收入</th>
+                      <th className="px-6 py-4">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-700">
+                    {channels.map((channel) => (
+                      <tr key={channel.id} className="text-sm hover:bg-gray-700/50">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center">
+                            {channel.isPinned && <Star className="w-4 h-4 text-yellow-500 mr-2 fill-current" />}
+                            <div>
+                              <p className="text-white font-medium">{channel.name}</p>
+                              <p className="text-xs text-gray-500">{channel.baseUrl}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
+                            channel.status === 'active' 
+                              ? 'bg-green-500/10 text-green-400' 
+                              : 'bg-yellow-500/10 text-yellow-400'
+                          }`}>
+                            {channel.status === 'active' ? (
+                              <><CheckCircle className="w-3 h-3 mr-1" /> 正常</>
+                            ) : (
+                              '审核中'
+                            )}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-gray-300">{channel.weight}</td>
+                        <td className="px-6 py-4 text-gray-300">{channel.successRate}</td>
+                        <td className="px-6 py-4 text-gray-300">{channel.requests.toLocaleString()}</td>
+                        <td className="px-6 py-4 text-teal-400">¥ {channel.revenue.toFixed(2)}</td>
+                        <td className="px-6 py-4">
+                          <button className="text-teal-400 hover:text-teal-300 mr-3">
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button className="text-red-400 hover:text-red-300">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Channel Test */}
+              <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
+                <h3 className="text-lg font-semibold text-white mb-4">渠道测试</h3>
+                <div className="flex items-center space-x-4">
+                  <select className="px-4 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white">
+                    <option>选择渠道</option>
+                    {channels.map(c => <option key={c.id}>{c.name}</option>)}
+                  </select>
+                  <button className="px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition flex items-center">
+                    <LinkIcon className="w-4 h-4 mr-2" />
+                    测试连接
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'models' && (
             <div className="space-y-8">
               <div className="flex items-center justify-between">
@@ -149,44 +309,64 @@ export default function SupplierDashboard() {
                 </button>
               </div>
 
-              <div className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gray-900">
-                    <tr className="text-left text-sm text-gray-400">
-                      <th className="px-6 py-4">模型名称</th>
-                      <th className="px-6 py-4">状态</th>
-                      <th className="px-6 py-4">请求数</th>
-                      <th className="px-6 py-4">收入</th>
-                      <th className="px-6 py-4">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-700">
-                    {models.map((model) => (
-                      <tr key={model.id} className="text-sm">
-                        <td className="px-6 py-4 text-white font-medium">{model.name}</td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
-                            model.status === 'active' 
-                              ? 'bg-green-500/10 text-green-400' 
-                              : 'bg-yellow-500/10 text-yellow-400'
-                          }`}>
-                            {model.status === 'active' ? (
-                              <><CheckCircle className="w-3 h-3 mr-1" /> 已上线</>
-                            ) : (
-                              <><TrendingUp className="w-3 h-3 mr-1" /> 审核中</>
-                            )}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-gray-300">{model.requests.toLocaleString()}</td>
-                        <td className="px-6 py-4 text-teal-400">¥ {model.revenue.toFixed(2)}</td>
-                        <td className="px-6 py-4">
-                          <button className="text-teal-400 hover:text-teal-300 mr-3">编辑</button>
-                          <button className="text-red-400 hover:text-red-300">删除</button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {/* Models Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {models.map((model) => (
+                  <div key={model.id} className="bg-gray-800 rounded-xl border border-gray-700 p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center">
+                        {model.isPinned && <Star className="w-5 h-5 text-yellow-500 mr-2 fill-current" />}
+                        <div>
+                          <h3 className="text-lg font-semibold text-white">{model.name}</h3>
+                          <p className="text-sm text-gray-400">{model.channel}</p>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-1 rounded-full text-xs ${
+                        model.status === 'active' ? 'bg-green-500/10 text-green-400' : 'bg-gray-500/10 text-gray-400'
+                      }`}>
+                        {model.status === 'active' ? '已上线' : '已下架'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4 mb-4">
+                      <div className="text-center p-3 bg-gray-900 rounded-lg">
+                        <p className="text-xs text-gray-400">请求数</p>
+                        <p className="text-lg font-semibold text-white">{model.requests.toLocaleString()}</p>
+                      </div>
+                      <div className="text-center p-3 bg-gray-900 rounded-lg">
+                        <p className="text-xs text-gray-400">收入</p>
+                        <p className="text-lg font-semibold text-teal-400">¥{model.revenue.toFixed(0)}</p>
+                      </div>
+                      <div className="text-center p-3 bg-gray-900 rounded-lg">
+                        <p className="text-xs text-gray-400">倍率</p>
+                        <p className="text-lg font-semibold text-white">{model.ratio}x</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <button className="p-2 text-gray-400 hover:text-yellow-400" title={model.isPinned ? '取消置顶' : '置顶'}>
+                          <Star className={`w-5 h-5 ${model.isPinned ? 'fill-current text-yellow-500' : ''}`} />
+                        </button>
+                        <button className="p-2 text-gray-400 hover:text-white" title="编辑">
+                          <Edit2 className="w-5 h-5" />
+                        </button>
+                      </div>
+                      <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition">
+                        查看详情
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Model Stats */}
+              <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
+                <h3 className="text-lg font-semibold text-white mb-4">模型使用趋势</h3>
+                <div className="h-64 flex items-center justify-center bg-gray-900 rounded-lg">
+                  <BarChart3 className="w-12 h-12 text-gray-600" />
+                  <span className="ml-4 text-gray-500">图表数据加载中...</span>
+                </div>
               </div>
             </div>
           )}
@@ -228,16 +408,6 @@ export default function SupplierDashboard() {
                       <span className="text-xs text-green-400">已完成</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between p-4 bg-gray-900 rounded-lg">
-                    <div>
-                      <p className="text-white font-medium">结算 #202402001</p>
-                      <p className="text-sm text-gray-400">2026-02-01 · 银行卡 ****1234</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-white font-medium">¥ 4,890.50</p>
-                      <span className="text-xs text-green-400">已完成</span>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -255,44 +425,6 @@ export default function SupplierDashboard() {
                     <input
                       type="url"
                       value="https://api.yourcompany.com/v1"
-                      className="w-full px-4 py-3 rounded-lg bg-gray-900 border border-gray-700 text-white"
-                      readOnly
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">API Key</label>
-                    <div className="flex">
-                      <input
-                        type="password"
-                        value="sk-xxxxxxxxxxxxxxxx"
-                        className="flex-1 px-4 py-3 rounded-l-lg bg-gray-900 border border-gray-700 text-white"
-                        readOnly
-                      />
-                      <button className="px-4 py-3 bg-gray-700 border border-l-0 border-gray-700 rounded-r-lg text-gray-300 hover:text-white">
-                        显示
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
-                <h3 className="text-lg font-semibold text-white mb-4">结算账户</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">银行账户</label>
-                    <input
-                      type="text"
-                      value="**** **** **** 1234"
-                      className="w-full px-4 py-3 rounded-lg bg-gray-900 border border-gray-700 text-white"
-                      readOnly
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">开户行</label>
-                    <input
-                      type="text"
-                      value="中国工商银行"
                       className="w-full px-4 py-3 rounded-lg bg-gray-900 border border-gray-700 text-white"
                       readOnly
                     />
