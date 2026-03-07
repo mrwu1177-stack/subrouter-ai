@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { 
-  Zap, Server, BarChart3, DollarSign, Settings, Plus, 
-  CheckCircle, XCircle, TrendingUp, Users, Activity,
-  Edit2, Trash2, Power, Star, Link as LinkIcon,
-  ChevronDown, ChevronUp, Copy, Check, LogOut
+  Zap, LayoutDashboard, Server, Cpu, DollarSign, Settings, Plus, 
+  CheckCircle, TrendingUp, Users, Activity, Edit2, Trash2, Star, 
+  Link as LinkIcon, ChevronDown, ChevronUp, LogOut, Menu, X,
+  BarChart3, History, CreditCard, Home as HomeIcon
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -29,7 +29,6 @@ const channels = [
     revenue: 15234.50,
     successRate: '99.5%',
     isPinned: true,
-    apiKey: 'sk-...'
   },
   { 
     id: 2, 
@@ -44,7 +43,6 @@ const channels = [
     revenue: 8765.25,
     successRate: '98.9%',
     isPinned: true,
-    apiKey: 'sk-ant-...'
   },
   { 
     id: 3, 
@@ -59,7 +57,6 @@ const channels = [
     revenue: 0,
     successRate: '-',
     isPinned: false,
-    apiKey: ''
   },
 ];
 
@@ -72,58 +69,110 @@ const models = [
 export default function SupplierHome() {
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedChannel, setExpandedChannel] = useState<number | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  // 导航项
+  const navItems = [
+    { id: 'overview', label: '数据概览', icon: LayoutDashboard },
+    { id: 'channels', label: '渠道管理', icon: Server },
+    { id: 'models', label: '模型管理', icon: Cpu },
+    { id: 'finance', label: '财务结算', icon: DollarSign },
+    { id: 'settings', label: '系统设置', icon: Settings },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-gray-900/95 backdrop-blur border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+    <div className="min-h-screen bg-gray-900 flex">
+      {/* 左侧边栏 */}
+      <aside className={`fixed left-0 top-0 bottom-0 bg-gray-800 border-r border-gray-700 transition-all duration-300 z-50 ${sidebarOpen ? 'w-64' : 'w-16'}`}>
+        {/* Logo */}
+        <div className="h-16 flex items-center justify-center border-b border-gray-700">
+          {sidebarOpen ? (
             <div className="flex items-center">
               <Zap className="w-8 h-8 text-teal-500" />
-              <span className="ml-2 text-xl font-bold text-white">供应商中心</span>
+              <span className="ml-2 text-lg font-bold text-white">供应商中心</span>
             </div>
-            <div className="flex items-center space-x-6">
-              <button onClick={() => setActiveTab('overview')} className={`transition ${activeTab === 'overview' ? 'text-teal-400' : 'text-gray-300 hover:text-white'}`}>概览</button>
-              <button onClick={() => setActiveTab('channels')} className={`transition ${activeTab === 'channels' ? 'text-teal-400' : 'text-gray-300 hover:text-white'}`}>渠道</button>
-              <button onClick={() => setActiveTab('models')} className={`transition ${activeTab === 'models' ? 'text-teal-400' : 'text-gray-300 hover:text-white'}`}>模型</button>
-              <button onClick={() => setActiveTab('finance')} className={`transition ${activeTab === 'finance' ? 'text-teal-400' : 'text-gray-300 hover:text-white'}`}>财务</button>
-              <button onClick={() => setActiveTab('settings')} className={`transition ${activeTab === 'settings' ? 'text-teal-400' : 'text-gray-300 hover:text-white'}`}>设置</button>
-              <button onClick={logout} className="text-gray-400 hover:text-white">
-                <LogOut className="w-5 h-5" />
-              </button>
+          ) : (
+            <Zap className="w-8 h-8 text-teal-500" />
+          )}
+        </div>
+
+        {/* 主导航 */}
+        <nav className="p-2 space-y-1">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center px-3 py-3 rounded-lg transition ${
+                activeTab === item.id 
+                  ? 'bg-teal-500/20 text-teal-400' 
+                  : 'text-gray-400 hover:bg-gray-700 hover:text-white'
+              }`}
+              title={!sidebarOpen ? item.label : ''}
+            >
+              <item.icon className="w-5 h-5 flex-shrink-0" />
+              {sidebarOpen && <span className="ml-3">{item.label}</span>}
+            </button>
+          ))}
+        </nav>
+
+        {/* 分隔线 */}
+        <div className="mx-4 my-4 border-t border-gray-700" />
+
+        {/* 底部操作 */}
+        <div className="absolute bottom-0 left-0 right-0 p-2 border-t border-gray-700">
+          {/* 返回用户端 */}
+          <a
+            href="/"
+            className="w-full flex items-center px-3 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-white transition mb-1"
+            title={!sidebarOpen ? '返回用户端' : ''}
+          >
+            <HomeIcon className="w-5 h-5 flex-shrink-0" />
+            {sidebarOpen && <span className="ml-3">返回用户端</span>}
+          </a>
+
+          {/* 退出 */}
+          <button
+            onClick={logout}
+            className="w-full flex items-center px-3 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-red-400 transition"
+            title={!sidebarOpen ? '退出' : ''}
+          >
+            <LogOut className="w-5 h-5 flex-shrink-0" />
+            {sidebarOpen && <span className="ml-3">退出登录</span>}
+          </button>
+
+          {/* 收起/展开按钮 */}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="w-full flex items-center justify-center py-2 text-gray-500 hover:text-white mt-2"
+          >
+            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </aside>
+
+      {/* 主内容区 */}
+      <main className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'ml-64' : 'ml-16'}`}>
+        {/* 顶部栏 */}
+        <header className="h-16 bg-gray-900/95 backdrop-blur border-b border-gray-800 flex items-center justify-between px-6">
+          <h1 className="text-xl font-bold text-white">
+            {navItems.find(n => n.id === activeTab)?.label}
+          </h1>
+          <div className="flex items-center space-x-4">
+            <span className="text-gray-400">AI Model Co.</span>
+            <div className="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center">
+              <span className="text-white font-bold">A</span>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content */}
-      <main className="pt-24 pb-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          {/* Overview Tab */}
+        {/* 内容区 */}
+        <div className="p-6 h-[calc(100vh-64px)] overflow-y-auto">
+          {/* 数据概览 */}
           {activeTab === 'overview' && (
-            <div className="space-y-8">
-              <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-white">数据概览</h1>
-                <button 
-                  onClick={() => setShowAddModal(true)}
-                  className="flex items-center px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition"
-                >
-                  <Plus className="w-5 h-5 mr-2" />
-                  添加渠道
-                </button>
-              </div>
-
-              {/* Stats */}
+            <div className="space-y-6">
+              {/* 统计卡片 */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <StatCard title="总请求数" value={stats.totalRequests.toLocaleString()} icon={<Activity className="w-6 h-6 text-blue-500" />} />
                 <StatCard title="总收入" value={`¥ ${stats.totalRevenue.toFixed(2)}`} icon={<DollarSign className="w-6 h-6 text-green-500" />} />
@@ -131,7 +180,27 @@ export default function SupplierHome() {
                 <StatCard title="使用用户" value={String(stats.totalUsers)} icon={<Users className="w-6 h-6 text-orange-500" />} />
               </div>
 
-              {/* Recent Activity */}
+              {/* 快捷操作 */}
+              <div className="grid grid-cols-2 gap-4">
+                <button 
+                  onClick={() => setActiveTab('channels')}
+                  className="p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-teal-500/50 transition text-left"
+                >
+                  <Plus className="w-8 h-8 text-teal-500 mb-3" />
+                  <p className="text-white font-medium">添加渠道</p>
+                  <p className="text-sm text-gray-400">接入新的 AI 模型</p>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('finance')}
+                  className="p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-teal-500/50 transition text-left"
+                >
+                  <DollarSign className="w-8 h-8 text-green-500 mb-3" />
+                  <p className="text-white font-medium">申请提现</p>
+                  <p className="text-sm text-gray-400">当前可提现 ¥12,456.80</p>
+                </button>
+              </div>
+
+              {/* 最近动态 */}
               <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
                 <h3 className="text-lg font-semibold text-white mb-4">最近动态</h3>
                 <div className="space-y-3">
@@ -153,11 +222,11 @@ export default function SupplierHome() {
             </div>
           )}
 
-          {/* Channels Tab */}
+          {/* 渠道管理 */}
           {activeTab === 'channels' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-white">渠道管理</h1>
+                <h2 className="text-xl font-semibold text-white">渠道列表</h2>
                 <button 
                   onClick={() => setShowAddModal(true)}
                   className="flex items-center px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition"
@@ -232,10 +301,17 @@ export default function SupplierHome() {
             </div>
           )}
 
-          {/* Models Tab */}
+          {/* 模型管理 */}
           {activeTab === 'models' && (
             <div className="space-y-6">
-              <h1 className="text-3xl font-bold text-white">模型管理</h1>
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-white">模型列表</h2>
+                <button className="flex items-center px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition">
+                  <Plus className="w-5 h-5 mr-2" />
+                  添加模型
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {models.map((model) => (
                   <div key={model.id} className="bg-gray-800 rounded-xl border border-gray-700 p-6">
@@ -274,11 +350,9 @@ export default function SupplierHome() {
             </div>
           )}
 
-          {/* Finance Tab */}
+          {/* 财务结算 */}
           {activeTab === 'finance' && (
-            <div className="space-y-8">
-              <h1 className="text-3xl font-bold text-white">财务结算</h1>
-              
+            <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-gradient-to-br from-teal-500/20 to-blue-500/20 rounded-xl border border-teal-500/30 p-6">
                   <p className="text-gray-400 mb-2">可提现金额</p>
@@ -317,11 +391,9 @@ export default function SupplierHome() {
             </div>
           )}
 
-          {/* Settings Tab */}
+          {/* 系统设置 */}
           {activeTab === 'settings' && (
-            <div className="space-y-8">
-              <h1 className="text-3xl font-bold text-white">设置</h1>
-              
+            <div className="space-y-6">
               <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
                 <h3 className="text-lg font-semibold text-white mb-4">API 配置</h3>
                 <div className="space-y-4">
@@ -372,14 +444,14 @@ export default function SupplierHome() {
         </div>
       </main>
 
-      {/* Add Channel Modal */}
+      {/* 添加渠道弹窗 */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-gray-800 rounded-2xl w-full max-w-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-white">添加渠道</h2>
               <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-white">
-                <XCircle className="w-6 h-6" />
+                <X className="w-6 h-6" />
               </button>
             </div>
             <div className="space-y-4">
