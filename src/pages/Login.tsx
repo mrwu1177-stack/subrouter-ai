@@ -20,7 +20,7 @@ export default function Login() {
     try {
       const success = await login(username, password);
       if (success) {
-        navigate('/');
+        navigate('/admin');
       } else {
         setError('用户名或密码错误');
       }

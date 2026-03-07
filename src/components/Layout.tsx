@@ -18,13 +18,13 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 
 const navigation = [
-  { name: '仪表盘', href: '/', icon: LayoutDashboard },
-  { name: '供应商', href: '/providers', icon: Building2 },
-  { name: '渠道管理', href: '/channels', icon: Server },
-  { name: '令牌管理', href: '/tokens', icon: Key },
-  { name: '用户管理', href: '/users', icon: Users },
-  { name: '充值中心', href: '/topup', icon: CreditCard },
-  { name: '系统设置', href: '/settings', icon: Settings },
+  { name: '仪表盘', href: '/admin', icon: LayoutDashboard },
+  { name: '供应商', href: '/admin/providers', icon: Building2 },
+  { name: '渠道管理', href: '/admin/channels', icon: Server },
+  { name: '令牌管理', href: '/admin/tokens', icon: Key },
+  { name: '用户管理', href: '/admin/users', icon: Users },
+  { name: '充值中心', href: '/admin/topup', icon: CreditCard },
+  { name: '系统设置', href: '/admin/settings', icon: Settings },
 ];
 
 export default function Layout() {
