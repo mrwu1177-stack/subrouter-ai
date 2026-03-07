@@ -56,7 +56,7 @@ data = response.json()`
 export default function Home() {
   const { user, isAuthenticated, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('home');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [testPrompt, setTestPrompt] = useState('');
   const [testResult, setTestResult] = useState('');
